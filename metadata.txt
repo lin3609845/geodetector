@@ -1,0 +1,19 @@
+[general]
+name=GeoDetector One-Stop
+qgisMinimumVersion=3.16
+qgisMaximumVersion=3.99
+version=1.0.0
+changelog=1.0.0 初版：矢量/栅格读取、8 种自动离散化、四大探测（q/F/Welch t/交互五型）、q 值柱状图与交互热力图、14 表 Excel 与多页 PDF 报告；已在 QGIS 3.44.14 真实环境完成矢量/栅格小样本全流程试跑（68 项检查全部通过）。
+author=黄毓霖
+email=2178333285@qq.com
+homepage=https://github.com/lin3609845/geodetector
+repository=https://github.com/lin3609845/geodetector
+tracker=https://github.com/lin3609845/geodetector/issues
+description=One-stop GeoDetector workflow: auto-discretization (Jenks/quantile/...), factor/risk/ecological/interaction detectors with F/t tests, charts and Excel/PDF reports. 一站式地理探测器工作流：矢量/栅格连续变量读取、自动离散化、四大探测统计检验、q值柱状图与交互热力图、多Sheet Excel/PDF 报告
+about=一站式、傻瓜式地理探测器工作流插件。前处理：直接读取矢量属性表或栅格波段中的连续变量，内置自然断点(Jenks)、分位数、等间距、几何间隔、标准差、一维K-Means、自定义断点等多种算法自动离散化，支持按因子单独设置分类数与断点，并提供按 q 值最大的一键优选。核心计算：在插件内部完成分异及因子探测(q值+F检验)、风险探测(分层均值+Welch t检验)、生态探测(层内方差差异 F检验)、交互探测(叠加分层+五类判型)。后展示：自动生成 q 值柱状图、交互作用热力图、生态/风险显著性热力图、离散化诊断图，以及包含运行参数、因子探测、离散化方案、风险t值/p值、生态F值、交互q值/类型/明细、数据摘要等 13+ 个工作表的 Excel 报告与多页 PDF 报告。统计分布函数优先使用 scipy，未安装时自动降级为内置正则化不完全 Beta 实现；Excel 优先 openpyxl，其次 xlsxwriter，均不可用时导出 CSV 表包。核心算法不依赖 PyQGIS，可独立单元测试。公式依据：Wang J.F. et al. (2010) IJGIS 24(1):107-127；王劲峰、徐成东 (2017) 地理学报 72(1):116-134。
+category=Analysis
+tags=geodetector,geographical detector,spatial stratified heterogeneity,discretization,jenks,q statistic,interaction,statistics,report,excel,pdf
+icon=icons/icon.svg
+experimental=True
+deprecated=False
+hasProcessingProvider=no

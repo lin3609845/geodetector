@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#2B6CB0"/>
+  <g opacity="0.95">
+    <rect x="10" y="12" width="12" height="12" rx="2" fill="#90CAF9"/>
+    <rect x="24" y="12" width="12" height="12" rx="2" fill="#FFE082"/>
+    <rect x="38" y="12" width="12" height="12" rx="2" fill="#EF9A9A"/>
+    <rect x="10" y="26" width="12" height="12" rx="2" fill="#FFE082"/>
+    <rect x="24" y="26" width="12" height="12" rx="2" fill="#EF5350"/>
+    <rect x="38" y="26" width="12" height="12" rx="2" fill="#FFE082"/>
+    <rect x="10" y="40" width="12" height="12" rx="2" fill="#81C784"/>
+    <rect x="24" y="40" width="12" height="12" rx="2" fill="#90CAF9"/>
+    <rect x="38" y="40" width="12" height="12" rx="2" fill="#EF5350"/>
+  </g>
+  <g fill="#FFFFFF">
+    <rect x="51" y="14" width="3" height="12" rx="1"/>
+    <rect x="51" y="28" width="3" height="8" rx="1"/>
+    <rect x="51" y="40" width="3" height="15" rx="1"/>
+  </g>
+  <circle cx="24" cy="24" r="13" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+  <line x1="33" y1="33" x2="43" y2="43" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+</svg>

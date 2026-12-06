@@ -1,0 +1,20 @@
+# Python 运行缓存（源码仓库不应包含）
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 本地演示与试跑产物（体积大、可复现，不必进仓库）
+demo_output/
+qgis_smoke_output/
+*.tif
+*.aux.xml
+
+# IDE / 操作系统生成文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 打包产物（发布 ZIP 单独上传 QGIS 插件库）
+*.zip
