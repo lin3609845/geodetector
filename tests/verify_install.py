@@ -14,26 +14,33 @@ PLUGINS = os.path.join(
 if PLUGINS not in sys.path:
     sys.path.insert(0, PLUGINS)
 
-from qgis.core import QgsApplication, Qgis
-from qgis.PyQt.QtWidgets import QMainWindow
+from qgis.core import QgsApplication, Qgis  # noqa: E402
+from qgis.PyQt.QtWidgets import QMainWindow  # noqa: E402
+
+
+def require(condition, message):
+    """Fail with a clear error instead of a removable assert."""
+    if not condition:
+        raise RuntimeError(message)
+
 
 app = QgsApplication([], True)
 app.initQgis()
 print("QGIS:", Qgis.QGIS_VERSION, "| from:", sys.executable)
 
-import geodetector
+import geodetector  # noqa: E402
 loaded = os.path.normcase(os.path.normpath(os.path.dirname(geodetector.__file__)))
 expected = os.path.normcase(os.path.normpath(os.path.join(PLUGINS, "geodetector")))
 print("loaded from:", loaded)
-assert loaded == expected, (loaded, expected)
+require(loaded == expected, "plugin loaded from an unexpected path: %s" % (loaded,))
 
-from configparser import ConfigParser
+from configparser import ConfigParser  # noqa: E402
 md = ConfigParser()
 md.read(os.path.join(PLUGINS, "geodetector", "metadata.txt"), encoding="utf-8")
 print("metadata: name=%s version=%s experimental=%s" % (
     md.get("general", "name"), md.get("general", "version"),
     md.get("general", "experimental")))
-assert md.get("general", "description").strip()
+require(bool(md.get("general", "description").strip()), "metadata description is empty")
 
 
 class FakeIface:
@@ -56,19 +63,19 @@ class FakeIface:
         print("  toolbar remove")
 
 
-from geodetector import classFactory
+from geodetector import classFactory  # noqa: E402
 win = QMainWindow()
 iface = FakeIface(win)
 plug = classFactory(iface)
 print("classFactory:", type(plug).__name__)
 plug.initGui()
-assert plug.action is not None and plug.action.objectName() == "geoDetectorOneStopAction"
+require(plug.action is not None and plug.action.objectName() == "geoDetectorOneStopAction", "action not registered")
 print("icon is null:", plug.action.icon().isNull())
 plug.run()
-assert plug.dialog is not None
+require(plug.dialog is not None, "dialog not created")
 print("dialog windowTitle:", plug.dialog.windowTitle())
 plug.unload()
-assert plug.action is None and plug.dialog is None
+require(plug.action is None and plug.dialog is None, "unload did not clean up")
 print("unload OK")
 
 app.exitQgis()

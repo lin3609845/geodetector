@@ -19,7 +19,7 @@ import json
 import os
 import re
 import sys
-import traceback
+from contextlib import suppress
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_AUTO_SCREEN_SCALE_FACTOR", "0")
@@ -60,10 +60,10 @@ def section(title):
 # --------------------------------------------------------------------------
 section("1. 初始化真实 QgsApplication（QGIS 自带 Python / Qt5 offscreen）")
 
-from qgis.PyQt.QtCore import Qt, QEventLoop, QTimer, QT_VERSION_STR
-from qgis.PyQt.QtGui import QFont, QFontDatabase
-from qgis.PyQt.QtWidgets import (QApplication, QMessageBox as RealQMB, QWidget)
-from qgis.core import (
+from qgis.PyQt.QtCore import Qt, QEventLoop, QTimer, QT_VERSION_STR  # noqa: E402
+from qgis.PyQt.QtGui import QFont, QFontDatabase  # noqa: E402
+from qgis.PyQt.QtWidgets import (QApplication, QMessageBox as RealQMB, QWidget)  # noqa: E402
+from qgis.core import (  # noqa: E402
     NULL, QgsApplication, QgsFeature, QgsGeometry, QgsPointXY, QgsProject,
     QgsRasterLayer, QgsVectorLayer, Qgis,
 )
@@ -74,18 +74,18 @@ if not prefix or not os.path.isdir(prefix):
 QgsApplication.setPrefixPath(prefix, True)
 app = QgsApplication([], True)
 app.initQgis()
-try:  # 让 offscreen 界面使用系统中文字体（真实 QGIS 桌面无需此步）
+# Offscreen builds need an explicit CJK font; desktop QGIS uses system fonts.
+with suppress(Exception):
     _fams = set(QFontDatabase().families())
     _cjk = next((f for f in ("Microsoft YaHei", "SimHei", "DengXian",
                              "Noto Sans CJK SC", "SimSun") if f in _fams), None)
     if _cjk:
         app.setFont(QFont(_cjk, 9))
-except Exception:
-    pass
 check(True, "QgsApplication 初始化",
       "QGIS %s / Python %s / Qt %s" %
       (Qgis.QGIS_VERSION, sys.version.split()[0], QT_VERSION_STR))
 check(bool(QgsProject.instance()), "QgsProject 单例可用")
+
 
 # 避免模态弹窗阻塞 headless 事件循环：替换 dialog 模块里的 QMessageBox 引用
 class FakeQMessageBox:
@@ -113,7 +113,7 @@ class FakeQMessageBox:
         return FakeQMessageBox.Yes
 
 
-import geodetector.dialog as dialog_mod
+import geodetector.dialog as dialog_mod  # noqa: E402
 dialog_mod.QMessageBox = FakeQMessageBox
 
 # --------------------------------------------------------------------------
@@ -121,7 +121,7 @@ dialog_mod.QMessageBox = FakeQMessageBox
 # --------------------------------------------------------------------------
 section("2. 构造 60 条要素的内存矢量小样本（含 NULL / 字符串数值边界）")
 
-import numpy as np
+import numpy as np  # noqa: E402
 
 N = 60
 rng = np.random.default_rng(20261204)
@@ -155,7 +155,7 @@ vec.updateExtents()
 QgsProject.instance().addMapLayer(vec)
 check(ok and vec.featureCount() == N, "写入要素", "%d 条" % vec.featureCount())
 
-from geodetector.core import data_io, detector, discretize, report, stats
+from geodetector.core import data_io, report, stats  # noqa: E402
 
 numfields = data_io.numeric_fields(vec)
 check("Y" in numfields and all(f"X{i}" in numfields for i in range(1, 5)),
@@ -179,6 +179,7 @@ check("openpyxl" in (report.excel_engine() or ""), "Excel 引擎",
 # 3. 插件 + 对话框
 # --------------------------------------------------------------------------
 section("3. 实例化插件与对话框（真实 Qt Widgets）")
+
 
 class IfaceStub:
     """替代 QgisInterface：只提供插件用到的菜单/工具栏/主窗口接口。"""
@@ -208,7 +209,7 @@ main_window = QWidget()
 main_window.setWindowTitle("QGIS 主窗口（试跑桩）")
 iface = IfaceStub(main_window)
 
-from geodetector import classFactory
+from geodetector import classFactory  # noqa: E402
 plugin = classFactory(iface)
 plugin.initGui()
 check(plugin.action is not None and len(iface.menu) == 1 and len(iface.toolbar) == 1,
@@ -222,6 +223,7 @@ dlg.show()
 dlg.resize(1020, 780)
 QApplication.processEvents()
 check(True, "依赖自检标签", dlg.dep_label.text().replace("\n", " | "))
+
 
 # --------------------------------------------------------------------------
 # 工具：等待后台 QThread
@@ -279,8 +281,11 @@ def verify_outputs(dialog, label, expect_factors):
     pm = dialog.preview_img_q.pixmap()
     check(pm is not None and not pm.isNull(), f"[{label}] UI 预览图已加载 QPixmap",
           f"{pm.width()}x{pm.height()}" if pm is not None else "无")
-    for key, desc in (("excel", "Excel"), ("pdf", "PDF"), ("json", "JSON"),
-                     ("q_png", "q 值柱状图"), ("interaction_png", "交互热力图")):
+    file_checks = [
+        ("excel", "Excel"), ("pdf", "PDF"), ("json", "JSON"),
+        ("q_png", "q 值柱状图"), ("interaction_png", "交互热力图"),
+    ]
+    for key, desc in file_checks:
         p = paths.get(key, "")
         check(bool(p) and os.path.exists(p) and os.path.getsize(p) > 0,
               f"[{label}] {desc} 文件", f"{os.path.basename(p)} "
@@ -379,7 +384,7 @@ check(vec_top.name == "X1", "主导因子符合构造（Y=3·X1+…）",
 # --------------------------------------------------------------------------
 section("5. 栅格小样本：同网格 GDAL 直读 / 异分辨率自动重采样")
 
-from osgeo import gdal, osr
+from osgeo import gdal, osr  # noqa: E402
 
 gdal.UseExceptions()
 ry = 20
@@ -420,8 +425,12 @@ lyr_x1 = QgsRasterLayer(p_x1, "RX1_同网格")
 lyr_x2 = QgsRasterLayer(p_x2, "RX2_异分辨率")
 for lyr in (lyr_y, lyr_x1, lyr_x2):
     QgsProject.instance().addMapLayer(lyr)
-check(all(l.isValid() for l in (lyr_y, lyr_x1, lyr_x2)), "QgsRasterLayer 有效",
-      ", ".join(f"{l.name()}:{l.width()}x{l.height()}" for l in (lyr_y, lyr_x1, lyr_x2)))
+raster_layers = (lyr_y, lyr_x1, lyr_x2)
+layer_desc = ", ".join(
+    "%s:%sx%s" % (layer.name(), layer.width(), layer.height())
+    for layer in raster_layers
+)
+check(all(layer.isValid() for layer in raster_layers), "QgsRasterLayer 有效", layer_desc)
 check(len(data_io.raster_bands(lyr_y)) == 1, "波段枚举",
       str(data_io.raster_bands(lyr_y)))
 

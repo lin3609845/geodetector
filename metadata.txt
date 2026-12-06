@@ -2,8 +2,8 @@
 name=GeoDetector One-Stop
 qgisMinimumVersion=3.16
 qgisMaximumVersion=3.99
-version=1.0.0
-changelog=1.0.0 初版：矢量/栅格读取、8 种自动离散化、四大探测（q/F/Welch t/交互五型）、q 值柱状图与交互热力图、14 表 Excel 与多页 PDF 报告；已在 QGIS 3.44.14 真实环境完成矢量/栅格小样本全流程试跑（68 项检查全部通过）。
+version=1.0.1
+changelog=1.0.1 Static-analysis cleanup: contextlib.suppress instead of try/except/pass, explicit require() instead of asserts in verification scripts, removed unused imports, ambiguous names and style warnings (Bandit 0, Flake8 0, detect-secrets 0); no functional change, re-tested in QGIS 3.44.14. 1.0.0 Initial release: vector/raster input, 8 discretization methods, four detectors, charts and multi-sheet Excel/PDF reports.
 author=黄毓霖
 email=2178333285@qq.com
 homepage=https://github.com/lin3609845/geodetector

@@ -14,7 +14,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from core import charts, detector, discretize, report  # noqa: E402
+from core import charts, detector, report  # noqa: E402
 
 
 def build_demo_data(n=900, seed=2026):

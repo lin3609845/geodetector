@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import traceback
+from contextlib import suppress
 from datetime import datetime
 
 import numpy as np
@@ -29,6 +30,7 @@ except ImportError:  # QGIS <= 3.40：仍位于 qgis.gui
     except ImportError:  # 极简环境：降级为不过滤，功能仍可用
         QgsFieldProxyModel = QgsMapLayerProxyModel = None
 
+from . import __version__
 from .core import data_io, detector, discretize, report, stats
 from .workers import DetectorWorker
 
@@ -58,7 +60,7 @@ class GeoDetectorDialog(QDialog):
         self.last_paths: dict = {}
         self._raster_rows = []
 
-        self.setWindowTitle("地理探测器 · 一站式工作流  v1.0")
+        self.setWindowTitle(f"地理探测器 · 一站式工作流  v{__version__}")
         self.setMinimumSize(940, 700)
         self.resize(1020, 780)
         self._build_ui()
@@ -141,8 +143,10 @@ class GeoDetectorDialog(QDialog):
         top.addStretch()
         lay.addLayout(top)
 
-        hint = QLabel("提示：地理探测器要求自变量为「类型量」。本插件会自动把连续变量离散化，"
-                     "无需手工重分类；Y 必须为连续数值。")
+        hint = QLabel(
+            "提示：地理探测器要求自变量为「类型量」。本插件会自动把连续变量离散化，"
+            "无需手工重分类；Y 必须为连续数值。",
+        )
         hint.setWordWrap(True)
         hint.setStyleSheet("color:#4A5568;background:#EBF4FF;padding:6px;border-radius:4px;")
         lay.addWidget(hint)
@@ -151,18 +155,17 @@ class GeoDetectorDialog(QDialog):
         self.vec_group = QGroupBox("矢量数据源")
         f = QFormLayout(self.vec_group)
         self.vec_layer_combo = QgsMapLayerComboBox()
-        try:
+        # ProxyModel enums moved between qgis.gui and qgis.core in QGIS 3.44;
+        # the combo remains fully usable without a filter.
+        with suppress(Exception):
             self.vec_layer_combo.setFilters(QgsMapLayerProxyModel.VectorLayer)
-        except Exception:
-            pass
         self.vec_layer_combo.currentIndexChanged.connect(self._refresh_vector_fields)
         f.addRow("输入图层：", self.vec_layer_combo)
 
         self.y_field_combo = QgsFieldComboBox()
-        try:
+        # See the compatibility note above: skip filtering on older builds.
+        with suppress(Exception):
             self.y_field_combo.setFilters(QgsFieldProxyModel.Numeric)
-        except Exception:
-            pass
         f.addRow("因变量 Y（连续）：", self.y_field_combo)
 
         self.x_list = QListWidget()
@@ -174,7 +177,9 @@ class GeoDetectorDialog(QDialog):
         b_none = QPushButton("清空")
         b_all.clicked.connect(lambda: self._set_all_x(True))
         b_none.clicked.connect(lambda: self._set_all_x(False))
-        sel_row.addWidget(b_all); sel_row.addWidget(b_none); sel_row.addStretch()
+        sel_row.addWidget(b_all)
+        sel_row.addWidget(b_none)
+        sel_row.addStretch()
         f.addRow("", sel_row)
         self.chk_selected = QCheckBox("仅使用当前选中的要素")
         f.addRow("", self.chk_selected)
@@ -185,10 +190,9 @@ class GeoDetectorDialog(QDialog):
         rf = QFormLayout(self.ras_group)
         ry = QHBoxLayout()
         self.ras_y_layer = QgsMapLayerComboBox()
-        try:
+        # See the compatibility note above: skip filtering on older builds.
+        with suppress(Exception):
             self.ras_y_layer.setFilters(QgsMapLayerProxyModel.RasterLayer)
-        except Exception:
-            pass
         self.ras_y_layer.currentIndexChanged.connect(self._refresh_y_bands)
         self.ras_y_band = QComboBox()
         ry.addWidget(self.ras_y_layer, 3)
@@ -208,7 +212,9 @@ class GeoDetectorDialog(QDialog):
         b_rall.clicked.connect(lambda: self._set_all_raster(True))
         b_rnone = QPushButton("清空")
         b_rnone.clicked.connect(lambda: self._set_all_raster(False))
-        rbtn.addWidget(b_refresh); rbtn.addWidget(b_rall); rbtn.addWidget(b_rnone)
+        rbtn.addWidget(b_refresh)
+        rbtn.addWidget(b_rall)
+        rbtn.addWidget(b_rnone)
         rbtn.addStretch()
         rf.addRow("", rbtn)
         self.spin_max_cells = QSpinBox()
@@ -262,8 +268,10 @@ class GeoDetectorDialog(QDialog):
         row.addWidget(self.btn_optimize)
         row.addStretch()
         lay.addLayout(row)
-        note = QLabel("优选会在候选方法 × 分类数(3~8) 网格上比较因子探测 q 值并对层数做轻微惩罚；"
-                     "注意：过度追求 q 值可能带来过拟合，建议结合专业知识复核。")
+        note = QLabel(
+            "优选会在候选方法 × 分类数(3~8) 网格上比较因子探测 q 值并对层数做轻微惩罚；"
+            "注意：过度追求 q 值可能带来过拟合，建议结合专业知识复核。",
+        )
         note.setWordWrap(True)
         note.setStyleSheet("color:#718096;")
         lay.addWidget(note)
@@ -398,10 +406,9 @@ class GeoDetectorDialog(QDialog):
     def _refresh_vector_fields(self):
         self.x_list.clear()
         layer = self.vec_layer_combo.currentLayer()
-        try:
+        # setLayer may be unavailable in minimal QGIS builds.
+        with suppress(Exception):
             self.y_field_combo.setLayer(layer)
-        except Exception:
-            pass
         if not isinstance(layer, QgsVectorLayer):
             return
         for name in data_io.numeric_fields(layer):
@@ -737,8 +744,8 @@ class GeoDetectorDialog(QDialog):
         for w in result.warnings:
             self._log(f"  [提示] {w}")
         self._log(f"输出目录：{paths['outdir']}")
-        files = [paths.get("excel", ""), paths.get("pdf", ""), paths.get("json", "")] + \
-                list(paths.get("pngs", []))
+        files = [paths.get("excel", ""), paths.get("pdf", ""), paths.get("json", "")]
+        files += list(paths.get("pngs", []))
         self.result_files.setPlainText("\n".join(p for p in files if p))
         self._update_preview(result, paths)
         self.tabs.setCurrentIndex(4)

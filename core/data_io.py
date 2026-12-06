@@ -11,8 +11,9 @@
 from __future__ import annotations
 
 import math
+from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
@@ -70,17 +71,21 @@ def numeric_fields(layer) -> List[str]:
     """列出图层中可作为连续变量的数值型字段（排除几何/非数值）。"""
     out = []
     for fld in layer.fields():
-        try:
-            t = fld.type()
-        except Exception:
+        t = None
+        # QGIS builds expose field type through slightly different APIs.
+        with suppress(Exception):
+            t = int(fld.type())
+        if t is None:
             continue
         # QVariant 数值类型：Int=2, UInt=3, LongLong=4, ULongLong=5, Double=6
-        if int(t) in (2, 3, 4, 5, 6, 38):
+        if t in (2, 3, 4, 5, 6, 38):
             out.append(fld.name())
     if not out:
-        out = [fld.name() for fld in layer.fields()
-               if fld.typeName() and any(k in fld.typeName().lower()
-                                        for k in ("int", "real", "float", "double", "numeric"))]
+        numeric_hints = ("int", "real", "float", "double", "numeric")
+        for fld in layer.fields():
+            type_name = (fld.typeName() or "").lower()
+            if any(hint in type_name for hint in numeric_hints):
+                out.append(fld.name())
     return out
 
 
@@ -159,15 +164,14 @@ def _block_to_numpy(block, rows: int, cols: int) -> np.ndarray:
     """把 QgsRasterBlock 转成 (rows, cols) 的 float64 数组（多策略兼容）。"""
     raw = None
     for getter in ("data", "buffer"):
-        try:
+        # Provider blocks expose their payload differently across QGIS builds.
+        with suppress(Exception):
             fn = getattr(block, getter)
             b = fn()
             if b is not None:
                 raw = bytes(b)
                 if raw:
                     break
-        except Exception:
-            continue
     if raw:
         size = rows * cols
         for dt in (np.float32, np.float64, np.int16, np.uint16, np.int32,
@@ -236,14 +240,14 @@ def read_raster(y_layer, y_band: int,
         # 形状相同但仍需检查地理范围/分辨率是否一致，避免"形同而位不同"
         ext = y_layer.extent()
         for _, lyr, _ in [s for s in all_specs[1:]]:
-            try:
+            # Extent comparison is advisory only; some providers do not expose
+            # a valid extent at this stage.
+            with suppress(Exception):
                 e = lyr.extent()
                 if (abs(e.xMinimum() - ext.xMinimum()) > 1e-6 or
                         abs(e.yMinimum() - ext.yMinimum()) > 1e-6 or
                         abs(e.width() - ext.width()) > 1e-6):
                     warnings.append(f"图层 {lyr.name()} 与 Y 图层空间范围不同，请确认投影与分辨率一致")
-            except Exception:
-                pass
         ref = gdal_cache[0][0]
         h, w = ref.shape
         step = max(1, int(math.ceil(math.sqrt((h * w) / float(max_cells)))))
@@ -280,7 +284,8 @@ def read_raster(y_layer, y_band: int,
         nm = str(name).strip() or f"{lyr.name()}_B{band}"
         base, k = nm, 2
         while nm in x:
-            nm = f"{base}_{k}"; k += 1
+            nm = f"{base}_{k}"
+            k += 1
         x[nm] = arrays[i]
 
     return Dataset(y=y, x=x, y_name=f"{y_layer.name()} · Band {y_band}",

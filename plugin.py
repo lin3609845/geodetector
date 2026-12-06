@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import suppress
 
 from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtGui import QIcon
@@ -40,11 +41,10 @@ class GeoDetectorPlugin(QObject):
             self.action.deleteLater()
             self.action = None
         if self.dialog is not None:
-            try:
+            # The widget may already have been destroyed by Qt.
+            with suppress(Exception):
                 self.dialog.close()
                 self.dialog.deleteLater()
-            except Exception:
-                pass
             self.dialog = None
 
     def run(self):

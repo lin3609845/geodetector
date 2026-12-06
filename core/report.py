@@ -8,8 +8,10 @@ PDF 用 matplotlib 的 PdfPages，无需 reportlab。
 from __future__ import annotations
 
 import csv
+import importlib.util
 import os
 from collections import OrderedDict
+from contextlib import suppress
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -22,12 +24,8 @@ _ENGINE = None
 try:
     import openpyxl  # noqa: F401
     _ENGINE = "openpyxl"
-except Exception:
-    try:
-        import xlsxwriter  # noqa: F401
-        _ENGINE = "xlsxwriter"
-    except Exception:
-        _ENGINE = None
+except ImportError:
+    _ENGINE = "xlsxwriter" if importlib.util.find_spec("xlsxwriter") else None
 
 HEADER_FILL = "2B6CB0"
 ALT_FILL = "F0F6FC"
@@ -259,7 +257,8 @@ def _write_openpyxl(tables, path, result, chart_images: Optional[Dict[str, str]]
 
     # 嵌入 PNG 图表（需要 Pillow，可选）
     if chart_images:
-        try:
+        # Embedding PNGs needs Pillow; without it the workbook is still valid.
+        with suppress(Exception):
             from openpyxl.drawing.image import Image as XLImage
             ws = wb.create_sheet("14_图表")
             row = 1
@@ -273,8 +272,6 @@ def _write_openpyxl(tables, path, result, chart_images: Optional[Dict[str, str]]
                 img.height = int(img.height * ratio)
                 ws.add_image(img, f"A{row + 1}")
                 row += 28
-        except Exception:
-            pass
     wb.save(path)
 
 

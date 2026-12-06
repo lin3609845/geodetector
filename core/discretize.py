@@ -22,7 +22,7 @@ categorical        类别量，直接编码
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Sequence
 
 import numpy as np
 
@@ -148,22 +148,22 @@ def _fisher_jenks_breaks(v_sorted: np.ndarray, k: int, max_sample: int = 3000) -
     j1 = np.arange(1, n + 1, dtype=float)
     dp[1, 1:] = cum2[1:] - cum1[1:] ** 2 / j1
 
-    for l in range(2, k + 1):
-        for j in range(l, n + 1):
-            i = np.arange(l - 1, j)
+    for level in range(2, k + 1):
+        for j in range(level, n + 1):
+            i = np.arange(level - 1, j)
             seg_sum = cum1[j] - cum1[i]
             seg_sq = cum2[j] - cum2[i]
             cnt = (j - i).astype(float)
             cost = seg_sq - seg_sum * seg_sum / cnt
-            total = dp[l - 1, i] + cost
+            total = dp[level - 1, i] + cost
             best = int(np.argmin(total))
-            dp[l, j] = total[best]
-            split[l, j] = i[best]
+            dp[level, j] = total[best]
+            split[level, j] = i[best]
 
     breaks: List[float] = []
     j = n
-    for l in range(k, 1, -1):
-        i = int(split[l, j])
+    for level in range(k, 1, -1):
+        i = int(split[level, j])
         if 0 < i < n:
             b = (v[i - 1] + v[i]) / 2.0
             if v[0] < b < v[-1]:

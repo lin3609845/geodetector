@@ -27,7 +27,7 @@ from typing import Dict, List, Optional, Sequence
 import numpy as np
 
 from .discretize import DiscretizationResult, batch_discretize
-from .stats import f_sf, f_cdf, f_two_sided_p, t_two_sided_p
+from .stats import f_sf, f_two_sided_p, t_two_sided_p
 
 _EPS = 1e-12
 

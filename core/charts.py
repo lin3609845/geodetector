@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import os
 from collections import OrderedDict
+from contextlib import suppress
 from typing import Dict, List, Optional
 
 import matplotlib
-try:
+
+# Some embedded Python interpreters refuse a backend switch. The default
+# backend still renders headless figures, so this failure is harmless.
+with suppress(ImportError, AttributeError, ValueError):
     if matplotlib.get_backend().lower() != "agg":
         matplotlib.use("Agg", force=True)
-except Exception:  # pragma: no cover
-    pass
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -187,7 +189,8 @@ def figure_interaction(result: GeoDetectorResult):
     q = np.asarray(inter.q_matrix, dtype=float)
     ax1 = fig.add_subplot(1, 2, 1)
     im1 = ax1.imshow(q, cmap="YlOrRd", vmin=0, vmax=1, aspect="auto")
-    ax1.set_xticks(range(m)); ax1.set_yticks(range(m))
+    ax1.set_xticks(range(m))
+    ax1.set_yticks(range(m))
     ax1.set_xticklabels(names, rotation=35, ha="right", fontsize=9)
     ax1.set_yticklabels(names, fontsize=9)
     ax1.set_title(T["inter_q"], fontsize=12, fontweight="bold", pad=10)
@@ -211,7 +214,8 @@ def figure_interaction(result: GeoDetectorResult):
             if t in keys:
                 code[i, j] = keys.index(t)
     ax2.imshow(code, cmap=cmap, norm=norm, aspect="auto")
-    ax2.set_xticks(range(m)); ax2.set_yticks(range(m))
+    ax2.set_xticks(range(m))
+    ax2.set_yticks(range(m))
     ax2.set_xticklabels(names, rotation=35, ha="right", fontsize=9)
     ax2.set_yticklabels(names, fontsize=9)
     ax2.set_title(T["inter_type"], fontsize=12, fontweight="bold", pad=10)
@@ -242,7 +246,8 @@ def figure_ecological(result: GeoDetectorResult):
     f = np.asarray(eco.f_matrix, dtype=float)
     cmap = ListedColormap(["#E8F5E9", "#EF9A9A"])
     ax.imshow(sig, cmap=cmap, vmin=0, vmax=1, aspect="auto")
-    ax.set_xticks(range(m)); ax.set_yticks(range(m))
+    ax.set_xticks(range(m))
+    ax.set_yticks(range(m))
     ax.set_xticklabels(eco.names, rotation=30, ha="right", fontsize=9)
     ax.set_yticklabels(eco.names, fontsize=9)
     ax.set_title(T["eco"], fontsize=13, fontweight="bold", pad=12)
@@ -274,7 +279,8 @@ def figure_risk(result: GeoDetectorResult) -> List:
             L = len(rf.strata_ids)
             sig = np.asarray(rf.sig_matrix, dtype=float)
             ax.imshow(sig, cmap=ListedColormap(["#E8F5E9", "#EF9A9A"]), vmin=0, vmax=1, aspect="auto")
-            ax.set_xticks(range(L)); ax.set_yticks(range(L))
+            ax.set_xticks(range(L))
+            ax.set_yticks(range(L))
             ax.set_xticklabels([str(i) for i in rf.strata_ids], fontsize=8)
             ax.set_yticklabels([str(i) for i in rf.strata_ids], fontsize=8)
             ax.set_title(f"{name}  ({T['class']} 0..{L - 1})", fontsize=10, fontweight="bold")
@@ -311,7 +317,8 @@ def figure_discretization(result: GeoDetectorResult, x_columns: Optional[Dict[st
                 ax.axvline(b, color="#E53935", linestyle="--", linewidth=1.2)
             ax.set_title(f"{name} · {d.method_label} · {d.n_classes} {T['class']} · GVF={d.gvf:.3f}",
                          fontsize=9.5, fontweight="bold")
-            ax.set_xlabel(T["value"]); ax.set_ylabel(T["freq"])
+            ax.set_xlabel(T["value"])
+            ax.set_ylabel(T["freq"])
             ax.grid(axis="y", linestyle="--", alpha=0.4)
             ax.axis("on")
         fig.suptitle(T["disc"], fontsize=13, fontweight="bold")
@@ -458,7 +465,6 @@ def build_figures(result: GeoDetectorResult, outdir: str,
 
 def close_figures(figures) -> None:
     for fig in figures.values():
-        try:
+        # A figure may already have been released by the caller.
+        with suppress(Exception):
             plt.close(fig)
-        except Exception:
-            pass
