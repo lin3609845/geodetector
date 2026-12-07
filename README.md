@@ -18,7 +18,7 @@
 
 ## 安装与使用
 
-1. QGIS 菜单 **插件 → 管理并安装插件 → 从 ZIP 安装**，选择 `geodetector_plugin.zip`（或解压到用户插件目录 `python/plugins/`）。
+1. QGIS 菜单 **插件 → 管理并安装插件 → 从 ZIP 安装**，选择 `geodetector_1.0.2.zip`（或解压到用户插件目录 `python/plugins/`）。
 2. 工具栏点击「地理探测器」图标打开五步向导：① 选择数据并读取 → ② 自动离散化 → ③ 统计选项 → ④ 一键运行 → ⑤ 结果预览。
 3. 结果输出到 `~/GeoDetector_Output/`（时间戳子目录防覆盖），运行完成后自动弹出摘要与文件清单。
 
@@ -29,7 +29,7 @@
 - `tests/test_core.py`：15 项核心算法单元测试（不依赖 QGIS）。
 - `tests/demo_run.py`：合成数据全流程演示（Excel/PDF/PNG/JSON）。
 - `tests/qgis_smoke.py`：真实 QGIS 环境集成试跑（矢量 + 栅格 + 异分辨率重采样，68 项检查）。运行方式：
-  `"C:\Program Files\QGIS\bin\python-qgis-ltr.bat" tests/qgis_smoke.py`
+  `"<QGIS 安装目录>\bin\python-qgis-ltr.bat" tests/qgis_smoke.py`
 
 ## 许可
 

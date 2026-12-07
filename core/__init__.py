@@ -3,5 +3,5 @@
 
 from .stats import has_scipy  # noqa: F401
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 __all__ = ["stats", "discretize", "detector", "charts", "report"]

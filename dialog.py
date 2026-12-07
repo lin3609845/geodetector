@@ -158,19 +158,19 @@ class GeoDetectorDialog(QDialog):
         # ProxyModel enums moved between qgis.gui and qgis.core in QGIS 3.44;
         # the combo remains fully usable without a filter.
         with suppress(Exception):
-            self.vec_layer_combo.setFilters(QgsMapLayerProxyModel.VectorLayer)
+            self.vec_layer_combo.setFilters(QgsMapLayerProxyModel.Filter.VectorLayer)
         self.vec_layer_combo.currentIndexChanged.connect(self._refresh_vector_fields)
         f.addRow("输入图层：", self.vec_layer_combo)
 
         self.y_field_combo = QgsFieldComboBox()
         # See the compatibility note above: skip filtering on older builds.
         with suppress(Exception):
-            self.y_field_combo.setFilters(QgsFieldProxyModel.Numeric)
+            self.y_field_combo.setFilters(QgsFieldProxyModel.Filter.Numeric)
         f.addRow("因变量 Y（连续）：", self.y_field_combo)
 
         self.x_list = QListWidget()
         self.x_list.setMaximumHeight(150)
-        self.x_list.setSelectionMode(QAbstractItemView.NoSelection)
+        self.x_list.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         f.addRow("自变量 X（勾选多个）：", self.x_list)
         sel_row = QHBoxLayout()
         b_all = QPushButton("全选")
@@ -192,7 +192,7 @@ class GeoDetectorDialog(QDialog):
         self.ras_y_layer = QgsMapLayerComboBox()
         # See the compatibility note above: skip filtering on older builds.
         with suppress(Exception):
-            self.ras_y_layer.setFilters(QgsMapLayerProxyModel.RasterLayer)
+            self.ras_y_layer.setFilters(QgsMapLayerProxyModel.Filter.RasterLayer)
         self.ras_y_layer.currentIndexChanged.connect(self._refresh_y_bands)
         self.ras_y_band = QComboBox()
         ry.addWidget(self.ras_y_layer, 3)
@@ -202,7 +202,7 @@ class GeoDetectorDialog(QDialog):
 
         self.raster_table = QTableWidget(0, 4)
         self.raster_table.setHorizontalHeaderLabels(["使用", "变量名", "图层", "波段"])
-        self.raster_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.raster_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.raster_table.setMaximumHeight(210)
         rf.addRow("自变量 X 波段（勾选）：", self.raster_table)
         rbtn = QHBoxLayout()
@@ -279,7 +279,7 @@ class GeoDetectorDialog(QDialog):
         self.disc_table = QTableWidget(0, 5)
         self.disc_table.setHorizontalHeaderLabels(
             ["因子", "方法", "分类数", "自定义断点（逗号分隔，仅 manual 生效）", "自动识别 / 优选结果"])
-        self.disc_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.disc_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.disc_table.setAlternatingRowColors(True)
         lay.addWidget(self.disc_table, 1)
         return page
@@ -376,7 +376,7 @@ class GeoDetectorDialog(QDialog):
         self.factor_preview = QTableWidget(0, 7)
         self.factor_preview.setHorizontalHeaderLabels(
             ["排名", "因子", "q 值", "p 值", "F 值", "分层数", "显著性"])
-        self.factor_preview.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.factor_preview.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.factor_preview.setMaximumHeight(190)
         lay.addWidget(self.factor_preview)
 
@@ -385,9 +385,9 @@ class GeoDetectorDialog(QDialog):
         holder = QWidget()
         hl = QVBoxLayout(holder)
         self.preview_img_q = QLabel("q 值柱状图")
-        self.preview_img_q.setAlignment(Qt.AlignCenter)
+        self.preview_img_q.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview_img_i = QLabel("交互热力图")
-        self.preview_img_i.setAlignment(Qt.AlignCenter)
+        self.preview_img_i.setAlignment(Qt.AlignmentFlag.AlignCenter)
         hl.addWidget(self.preview_img_q)
         hl.addWidget(self.preview_img_i)
         hl.addStretch()
@@ -413,17 +413,17 @@ class GeoDetectorDialog(QDialog):
             return
         for name in data_io.numeric_fields(layer):
             it = QListWidgetItem(name)
-            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
-            it.setCheckState(Qt.Unchecked)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Unchecked)
             self.x_list.addItem(it)
 
     def _set_all_x(self, checked: bool):
         for i in range(self.x_list.count()):
-            self.x_list.item(i).setCheckState(Qt.Checked if checked else Qt.Unchecked)
+            self.x_list.item(i).setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
 
     def _checked_x_fields(self):
         return [self.x_list.item(i).text() for i in range(self.x_list.count())
-                if self.x_list.item(i).checkState() == Qt.Checked]
+                if self.x_list.item(i).checkState() == Qt.CheckState.Checked]
 
     def _raster_layers(self):
         return [lyr for lyr in QgsProject.instance().mapLayers().values()
@@ -540,7 +540,7 @@ class GeoDetectorDialog(QDialog):
             row = self.disc_table.rowCount()
             self.disc_table.insertRow(row)
             it = QTableWidgetItem(name)
-            it.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+            it.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
             self.disc_table.setItem(row, 0, it)
             combo = QComboBox()
             for key in discretize.METHOD_KEYS:
@@ -556,7 +556,7 @@ class GeoDetectorDialog(QDialog):
             edit.setPlaceholderText("例如：100, 200, 350")
             self.disc_table.setCellWidget(row, 3, edit)
             hint = QTableWidgetItem("待计算")
-            hint.setFlags(Qt.ItemIsEnabled)
+            hint.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.disc_table.setItem(row, 4, hint)
 
     def _apply_global_plan(self):
@@ -796,7 +796,7 @@ class GeoDetectorDialog(QDialog):
             if p and os.path.exists(p):
                 pm = QPixmap(p)
                 if not pm.isNull():
-                    label.setPixmap(pm.scaledToWidth(900, Qt.SmoothTransformation))
+                    label.setPixmap(pm.scaledToWidth(900, Qt.TransformationMode.SmoothTransformation))
                     label.setText("")
                 else:
                     label.setText("图片加载失败")
@@ -851,8 +851,9 @@ class GeoDetectorDialog(QDialog):
         if self.worker is not None and self.worker.isRunning():
             ret = QMessageBox.question(
                 self, "计算尚未结束", "后台计算仍在运行，确定要关闭吗？",
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-            if ret != QMessageBox.Yes:
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if ret != QMessageBox.StandardButton.Yes:
                 event.ignore()
                 return
             self.worker.cancel()

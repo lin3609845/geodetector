@@ -8,4 +8,4 @@ def classFactory(iface):  # noqa: N802 - QGIS 约定命名
     return GeoDetectorPlugin(iface)
 
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"

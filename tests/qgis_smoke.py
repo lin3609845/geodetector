@@ -89,8 +89,9 @@ check(bool(QgsProject.instance()), "QgsProject 单例可用")
 
 # 避免模态弹窗阻塞 headless 事件循环：替换 dialog 模块里的 QMessageBox 引用
 class FakeQMessageBox:
-    Yes = RealQMB.Yes
-    No = RealQMB.No
+    class StandardButton:
+        Yes = RealQMB.StandardButton.Yes
+        No = RealQMB.StandardButton.No
 
     @staticmethod
     def _rec(kind, args):
@@ -110,7 +111,7 @@ class FakeQMessageBox:
 
     @staticmethod
     def question(*a, **k):
-        return FakeQMessageBox.Yes
+        return FakeQMessageBox.StandardButton.Yes
 
 
 import geodetector.dialog as dialog_mod  # noqa: E402
@@ -252,7 +253,7 @@ def wait_worker(dialog, timeout_ms=240000):
     w.cancelled.connect(_cancel)
     timer.timeout.connect(loop.quit)
     timer.start(timeout_ms)
-    loop.exec_()
+    loop.exec()
     timer.stop()
     return state["r"] or ("timeout",)
 
@@ -329,7 +330,7 @@ dlg.y_field_combo.setField("Y")
 for i in range(dlg.x_list.count()):
     it = dlg.x_list.item(i)
     if it.text() in ("X1", "X2", "X3", "X4"):
-        it.setCheckState(Qt.Checked)
+        it.setCheckState(Qt.CheckState.Checked)
 picked = dlg._checked_x_fields()
 check(picked == ["X1", "X2", "X3", "X4"], "字段勾选状态", ", ".join(picked))
 dlg.global_method.setCurrentIndex(max(0, dlg.global_method.findData("natural_breaks")))
